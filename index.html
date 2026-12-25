@@ -81,17 +81,17 @@ const SPECIAL={name:'阿明'};
 const LOTS=[
  ['上上籤','超級順利','一切預感，都係已發生嘅未來','相信直覺','諗太多'],
  ['上上籤','顯化成功','諗得到，就做得到！','耐心等','問幾時有'],
- ['大吉','準時收工','收工冇壓力，NO OT','即刻走','再望email'],
+ ['大吉','準時收工','收工冇壓力，NO OT','即刻走','再望 email'],
  ['大吉','食極唔肥','脂肪退退退散','加底','磅重'],
  ['大吉','煩惱退散','聽日一定會好天嘅！係咪啊哈姆太郎','發吓呆','執返嚟諗'],
  ['上籤','錦鯉附身','日日行運，買乜中乜','買張六合彩','懷疑自己'],
  ['上籤','自然醒','一覺瞓到皇朝八晏','賴床','較鬧鐘'],
  ['上籤','一到就有車','人見人愛，車見車載','慢慢行','追車'],
  ['上籤','點影都靚','心情靚，人就自然靚','自拍','開濾鏡'],
- ['中吉','電量100%','電話係，你都係','早啲瞓','碌電話'],
+ ['中吉','電量 100%','電話係，你都係','早啲瞓','碌電話'],
  ['中吉','被愛包圍','係愛呀，哈利','攬攬','獨處'],
  ['小吉','溫暖過冬','有被冚，有湯飲','打邊爐','扮唔凍']];
-const JACKPOT=['大獎','彩虹聖誕樹','呢棵彩虹樹，10%機率可以一見','cap圖換領','唔記得換'],JACKPOT2=['大獎','金色聖誕樹','呢棵金色樹，5%機率可以一見','搵我','怕醜'],RAINBOW_RATE=.10,GOLD_RATE=.05;
+const JACKPOT=['大獎','彩虹聖誕樹','呢棵彩虹樹，10% 機率可以一見','cap 圖換領','唔記得換'],JACKPOT2=['大獎','金色聖誕樹','呢棵金色樹，5% 機率可以一見','搵我','怕醜'],RAINBOW_RATE=.10,GOLD_RATE=.05;
 /* ================================ */
 const QR='1111111011011010011101000010101111111|1000001011000011010110011101101000001|1011101011110100110101010001001011101|1011101001101010101101110110001011101|1011101000100110110111101010001011101|1000001011110011011010011001101000001|1111111010101010101010101010101111111|0000000010100110100000110010100000000|0011101011011110111101001000011100111|0100010010110110111100111111101000100|1111111001111011101001010110001110001|0001110001110000101000111010101110000|1010101000101001010010000110111011101|0110010100010001011011011010110001100|0001011110001101100101011011110111011|0011100010001000101100000001110110010|0011011101110100110110010111001010110|0101010001000001101000101000100101100|1000101101111101101100100101110111111|1100100100111000001000001000110000011|1111011100001101010010011111011111111|0001000110011111101000010110000100100|0111111101110101010011001111010001111|0011000100100010101101000100000100001|0001001000111101100001101010110011100|1100010100101101111100000001001001000|1011011001000001001111011001101110011|1011000001010101100001110001010000011|1100111101100001000000010111111110111|0000000011000101000101110111100010000|1111111000110000100110000000101011011|1000001000000111001110110000100010011|1011101011011010001100110111111110100|1011101010011101010110101110001011100|1011101010001000110100000000110100001|1000001000100110010000101011110100001|1111111000110111110110100010000011111'.split('|');
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -179,11 +179,12 @@ const showTitle=()=>{$('title').innerHTML=['MERRY','CHRISTMAS!'].map((w,k)=>'<b 
 const cues=[[2.4,showTitle],[3,()=>{if(special){flash=1.4;if(jack){rb=t;kind=jack}}}],[4.1,()=>{if(special)$('draw').hidden=false}]];
 delete THEMES.pinkx;delete THEMES.ivory;
 const roll=()=>{const x=R();return x<RAINBOW_RATE?1:x<RAINBOW_RATE+GOLD_RATE?2:0};
-const luck=()=>{try{let v=localStorage.getItem('xmas26b');if(!['0','1','2'].includes(v)){v=String(roll());localStorage.setItem('xmas26b',v)}return +v}catch(e){return roll()}};
+const luck=()=>roll();
 const prizeCode=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';try{let c=localStorage.getItem('xmas26c');if(!c){c=[...Array(4)].map(()=>a[Math.floor(R()*a.length)]).join('');localStorage.setItem('xmas26c',c)}return c}catch(e){return [...Array(4)].map(()=>a[Math.floor(R()*a.length)]).join('')}};
+const drawBag=(key,n,copies)=>{let bag=[];try{bag=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){bag=(window.__bags||{})[key]||[]}bag=bag.filter(x=>x>=0&&x<n);if(!bag.length){for(let x=0;x<n;x++)for(let c=0;c<copies;c++)bag.push(x);for(let x=bag.length-1;x>0;x--){const k=Math.floor(R()*(x+1));[bag[x],bag[k]]=[bag[k],bag[x]]}}const v=bag.pop();(window.__bags=window.__bags||{})[key]=bag;try{localStorage.setItem(key,JSON.stringify(bag))}catch(e){}return v};
 let themeKey;const setTheme=k=>{themeKey=k;theme=THEMES[k];theme.leaf.forEach((c,i)=>PAL[i]=c);theme.ball.forEach((c,i)=>PAL[3+i]=c);PAL[7]=theme.star[0];PAL[8]=theme.star[1];theme.rib.forEach((c,i)=>PAL[22+i]=c);ACT=A.filter(p=>(!p.g||theme.use.includes(p.g)));tiles.clear();document.documentElement.style.setProperty('--rc',theme.ink);};
-setTheme(pick(Object.keys(THEMES)));
-let run=0;const start=()=>{run=(run||0)+1;setTheme(themeKey);jack=force==='no'?0:force===2?2:force?1:location.hash==='#gold'?2:location.hash==='#rainbow'?1:luck();force=false;t=still?2.4:0;cue=0;goldT=0;rb=0;kind=0;party=0;ang=0;vel=.5;flash=0;sparks=[];clearInterval(typing);$('title').className='';$('title').textContent='';$('msg').textContent='';$('draw').hidden=$('pop').hidden=true;};
+{const ks=Object.keys(THEMES);setTheme(ks[drawBag('xmas26tree',ks.length,3)])}
+let run=0;const start=()=>{run=(run||0)+1;setTheme(themeKey);jack=force==='no'?0:force===2?2:force?1:({'#k7q2':1,'#m3x9':1,'#h4t8':2,'#p2r6':1,'#f5n1':2})[location.hash]||luck();force=false;t=still?2.4:0;cue=0;goldT=0;rb=0;kind=0;party=0;ang=0;vel=.5;flash=0;sparks=[];clearInterval(typing);$('title').className='';$('title').textContent='';$('msg').textContent='';$('draw').hidden=$('pop').hidden=true;};
 const frame=now=>{
  const dt=Math.min((now-last)/1000||0,.05);last=now;t+=dt;
  while(cue<cues.length&&t>=cues[cue][0])cues[cue++][1]();
@@ -224,15 +225,15 @@ const SONGS=[[190,'E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E
 [105,'G1.5 A.5 G1 E3 G1.5 A.5 G1 E3 ^D2 ^D1 B3 ^C2 ^C1 G3 A2 A1 ^C1.5 B.5 A1 G1.5 A.5 G1 E3 A2 A1 ^C1.5 B.5 A1 G1.5 A.5 G1 E3 ^D2 ^D1 ^F1.5 ^D.5 B1 ^C3 ^E3 ^C1 G1 E1 G1.5 F.5 D1 C6'],
 [175,'G1.5 F.5 E1 D1 C1 D1 E1 C1 D.5 E.5 F.5 D.5 E1.5 D.5 C1 _B1 C2 G1.5 F.5 E1 D1 C1 D1 E1 C1 D.5 E.5 F.5 D.5 E1.5 D.5 C1 _B1 C2 D1.5 E.5 F1 D1 E1.5 F.5 G1 D1 E.5 F#.5 G1 A.5 B.5 ^C1 B1 A1 G2 G1.5 F.5 E1 D1 C1 D1 E1 C1 A.5 A.5 A.5 A.5 G1.5 F.5 E1 D1 C2']];
 let ac,gain,muted=false;
-const music=()=>{if(ac)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{
- ac=new AC();ac.resume();gain=ac.createGain();gain.gain.value=.16;gain.connect(ac.destination);
+const music=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(ac){if(ac.state!=='running')ac.resume();return}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{
+ ac=new AC();ac.resume();{const sb=ac.createBuffer(1,1,22050),sn=ac.createBufferSource();sn.buffer=sb;sn.connect(ac.destination);sn.start(0)}gain=ac.createGain();gain.gain.value=.16;gain.connect(ac.destination);
  const [bpm,src]=pick(SONGS),b=60/bpm,N={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
  const seq=src.split(' ').map(s=>{const m=s.match(/([\^_]?)([A-G])(#?)([\d.]+)/);return[523.25*2**((N[m[2]]+(m[3]?1:0)+(m[1]==='^'?12:m[1]==='_'?-12:0))/12),+m[4]*b]});
  let i=0,at=ac.currentTime+.1;
  const note=(f,w,v,len)=>{const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f;e.gain.setValueAtTime(0,w);e.gain.linearRampToValueAtTime(v,w+.008);e.gain.exponentialRampToValueAtTime(.001,w+len);o.connect(e);e.connect(gain);o.start(w);o.stop(w+len)};
  setInterval(()=>{if(ac.state!=='running'){return}if(at<ac.currentTime)at=ac.currentTime+.1;while(at<ac.currentTime+.6){const[f,l]=seq[i];note(f,at,1,1.5);note(f*2,at,.35,.8);note(f*4,at,.12,.3);at+=l;if(++i===seq.length){i=0;at+=1.5}}},150)}catch(e){ac=null}};
 
-['pointerdown','touchstart','keydown','click'].forEach(ev=>addEventListener(ev,()=>music(),{once:true,capture:true,passive:true}));
+['pointerdown','touchend','pointerup','keydown','click'].forEach(ev=>addEventListener(ev,()=>music(),{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 /* 撥同撳 */
 const burst=(x,y,n)=>{for(let i=0;i<n;i++){const a=R()*TAU,v=60+R()*200;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,l:.6+R()*.7,c:pick(['*','+','o','.']),k:pick(LAMP)})}};
@@ -243,7 +244,8 @@ cv.onpointercancel=()=>{drag=null};
 /* 特別版：收據籤 */
 let busy=false;
 function receipt(){if(busy)return;music();$('draw').hidden=true;const big=jack;jack=0;print(big)}
-function print(big){flash=1.5;const i=Math.floor(R()*LOTS.length),p=big===2?JACKPOT2:big?JACKPOT:LOTS[i],d=new Date(),z=n=>String(n).padStart(2,'0');
+const nextLot=()=>drawBag('xmas26lot',LOTS.length,3);
+function print(big){flash=1.5;const i=big?0:nextLot(),p=big===2?JACKPOT2:big?JACKPOT:LOTS[i],d=new Date(),z=n=>String(n).padStart(2,'0');
  
  $('rE').textContent=pick(['聖誕快樂 ٩(ˊᗜˋ*)و ♡','聖誕快樂 (〃∀〃)ゞ ✿','聖誕快樂 ₍ᐢ•ﻌ•ᐢ₎ ♡','聖誕快樂 ( ˘ ³˘)♥','聖誕快樂 ヽ(＾▽＾)ノ ☆']);$('rK').textContent=big?'* 隱藏籤 · '+p[0]+' *':'第 '+(i+1)+' 籤 · '+p[0];$('rJ').hidden=!big;$('rJ').textContent=big===2?'Free Hug':big?'聖誕小禮物一份 · 兌換碼 '+prizeCode():'';$('tT').textContent=p[1];$('tD').textContent=p[2];$('rY').textContent=p[3];$('rX').textContent=p[4];
  $('rc').className=big===2?'big gold':big?'big':'';$('slot').className='';$('pop').hidden=false;const c=$('rc');c.style.animation='none';void c.offsetWidth;c.style.animation='';$('tX').focus({preventScroll:true});}
